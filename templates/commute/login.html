@@ -1,0 +1,32 @@
+{% extends "commute/base.html" %}
+
+{% block title %}Login{% endblock %}
+{% block page_title %}Login{% endblock %}
+{% block page_intro %}Access your commute dashboard and saved route preferences.{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <h2>Welcome back</h2>
+  <p>Sign in to manage your planning preferences and review recent routes.</p>
+  <form method="post" class="page-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}
+        <div class="field-error">{{ field.errors|join:", " }}</div>
+      {% endif %}
+    {% endfor %}
+    <label for="role">Dashboard role</label>
+    <select id="role" name="role">
+      <option value="passenger">Passenger</option>
+      <option value="driver">Driver</option>
+    </select>
+    <button type="submit" class="btn-primary">Log in</button>
+  </form>
+  <p class="auth-link">New here? <a href="{% url 'signup' %}">Create an account</a>.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "commute/base.html" %}
+
+{% block title %}Gallery{% endblock %}
+{% block page_title %}Gallery{% endblock %}
+{% block page_intro %}Browse a few scenes and commuter snapshots that capture the energy of Nairobi travel.{% endblock %}
+
+{% block content %}
+<div class="gallery-grid">
+  <article class="gallery-card">
+    <img src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=900&q=80" alt="Busy Nairobi street" />
+    <h3>City morning rush</h3>
+    <p>Early movement across the city with buses, matatus, and pedestrians.</p>
+  </article>
+  <article class="gallery-card">
+    <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80" alt="Nairobi skyline" />
+    <h3>Urban skyline</h3>
+    <p>Viewpoints that remind us how dynamic Nairobi transport can be.</p>
+  </article>
+  <article class="gallery-card">
+    <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80" alt="Road traffic" />
+    <h3>Route variety</h3>
+    <p>Different travel modes and routes that support daily city commutes.</p>
+  </article>
+</div>
+{% endblock %}

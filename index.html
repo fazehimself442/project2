@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+	<html lang="en">
+	<head>
+	  <meta charset="UTF-8" />
+	  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	  <title>Nairobi Commute</title>
+	  <link rel="stylesheet" href="{% static 'commute/styles.css' %}" />
+	</head>
+	<body>
+	  <header class="hero">
+	    <div class="hero-content">
+	      <h1>Nairobi Commute</h1>
+	      <p>Fast and easy route planning using Nairobi public transport: matatus, buses, boda bodas and taxis.</p>
+	    </div>
+	  </header>
+	
+	  <main class="container">
+    <section class="card search-card">
+      <h2>Plan your trip</h2>
+      <form id="routeForm">
+        <label for="origin">Origin</label>
+        <input list="locations" id="origin" name="origin" required placeholder="Select origin" />
+
+        <label for="destination">Destination</label>
+        <input list="locations" id="destination" name="destination" required placeholder="Select destination" />
+
+        <datalist id="locations">
+          <option value="Westlands"></option>
+          <option value="CBD"></option>
+          <option value="Karen"></option>
+          <option value="Langata"></option>
+          <option value="Kilimani"></option>
+          <option value="Kilimani"></option>
+          <option value="Rongai"></option>
+          <option value="Thika Road"></option>
+          <option value="Nairobi Expressway"></option>
+          <option value="Ngong Road"></option>
+          <option value="Syokimau"></option>
+          <option value="Mombasa Road"></option>
+        </datalist>
+
+        <label for="transport">Transport type</label>
+        <select id="transport" name="transport" required>
+          <option value="matatu">Matatu</option>
+          <option value="bus">Bus</option>
+          <option value="boda">Boda Boda</option>
+          <option value="taxi">Taxi</option>
+        </select>
+
+        <label for="departure">Departure time</label>
+        <input type="time" id="departure" name="departure" required />
+
+        <button type="submit" class="btn-primary">Get route estimate</button>
+      </form>
+    </section>
+
+    <section class="card results-card" id="resultsCard" hidden>
+      <h2>Trip estimate</h2>
+      <div class="result-item"><strong>Route:</strong> <span id="resultRoute"></span></div>
+      <div class="result-item"><strong>Transport:</strong> <span id="resultTransport"></span></div>
+      <div class="result-item"><strong>Estimated travel time:</strong> <span id="resultTime"></span></div>
+      <div class="result-item"><strong>Estimated fare:</strong> <span id="resultFare"></span></div>
+      <div class="result-item"><strong>Suggested route:</strong> <span id="resultAdvice"></span></div>
+    </section>
+
+    <section class="card info-card">
+      <h2>Why this helps</h2>
+      <ul>
+        <li>Compare public transport types quickly for Nairobi routes.</li>
+        <li>Estimate journey duration and cost.</li>
+        <li>Choose faster or cheaper options based on your route.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Made for Nairobi commuters. Use this website to plan travel across the city with local transport options.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

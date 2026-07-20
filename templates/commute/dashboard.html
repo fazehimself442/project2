@@ -1,0 +1,82 @@
+{% extends "commute/base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Your commute dashboard{% endblock %}
+{% block page_intro %}Stay aware of your recent routes, travel time, and commute highlights in one place.{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  <div class="welcome-card">
+    <h2>Welcome back, {{ user.username }}!</h2>
+    <p>Your travel planning hub is ready. Review your recent trips and keep track of your typical commute patterns.</p>
+  </div>
+
+  <div class="stats-grid">
+    {% for stat in stats %}
+      <div class="stat-card">
+        <h3>{{ stat.value }}</h3>
+        <p>{{ stat.label }}</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="recent-card">
+    <h3>Request a ride</h3>
+    <form method="post" action="{% url 'request_ride' %}" class="page-form">
+      {% csrf_token %}
+      <label for="pickup">Pickup point</label>
+      <input id="pickup" name="pickup" type="text" placeholder="Westlands" required />
+
+      <label for="destination">Destination</label>
+      <input id="destination" name="destination" type="text" placeholder="CBD" required />
+
+      <input type="hidden" name="pickup_lat" value="-1.2640" />
+      <input type="hidden" name="pickup_lng" value="36.8000" />
+      <input type="hidden" name="destination_lat" value="-1.2860" />
+      <input type="hidden" name="destination_lng" value="36.8219" />
+
+      <button type="submit" class="btn-primary">Request ride</button>
+    </form>
+  </div>
+
+  <div class="recent-card">
+    <h3>Your ride requests</h3>
+    <ul class="trip-list">
+        <li>
+          <span><strong>{{ ride_request.pickup }}</strong> → <strong>{{ ride_request.destination }}</strong></span>
+          <span>{{ ride_request.get_status_display }}</span>
+          <span>KES {{ ride_request.fare }}</span>
+          {% if ride_request.status == "accepted" and ride_request.payment_status != "paid" %}
+            <form method="post" action="{% url 'complete_payment' ride_request.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn-primary small">Pay now</button>
+            </form>
+          {% endif %}
+          {% if ride_request.status == "completed" and ride_request.payment_status == "paid" %}
+            <form method="post" action="{% url 'submit_review' ride_request.id %}" class="review-form">
+              {% csrf_token %}
+              <input type="number" name="rating" min="1" max="5" value="5" />
+              <input type="text" name="comment" placeholder="Share your experience" />
+              <button type="submit" class="btn-primary small">Review</button>
+            </form>
+          {% endif %}
+          <span>{{ ride_request.created_at|date:"M d, H:i" }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="recent-card">
+    <h3>Recent trips</h3>
+    <ul class="trip-list">
+      {% for trip in recent_trips %}
+        <li>
+          <span><strong>{{ trip.origin }}</strong> → <strong>{{ trip.destination }}</strong></span>
+          <span>{{ trip.mode }}</span>
+          <span>{{ trip.time }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

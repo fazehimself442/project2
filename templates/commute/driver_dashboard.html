@@ -1,0 +1,54 @@
+{% extends "commute/base.html" %}
+
+{% block title %}Driver Dashboard{% endblock %}
+{% block page_title %}Driver dashboard{% endblock %}
+{% block page_intro %}Monitor your routes, trip volume, and daily earnings from one place.{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  <div class="welcome-card">
+    <h2>Welcome back, {{ user.username }}!</h2>
+    <p>You are viewing the driver dashboard. Track your daily operations and keep your routes running smoothly.</p>
+  </div>
+
+  <div class="stats-grid">
+    {% for stat in stats %}
+      <div class="stat-card">
+        <h3>{{ stat.value }}</h3>
+        <p>{{ stat.label }}</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="recent-card">
+    <h3>Pending ride requests</h3>
+    <ul class="trip-list">
+      {% for ride in pending_requests %}
+        <li>
+          <span><strong>{{ ride.pickup }}</strong> → <strong>{{ ride.destination }}</strong></span>
+          <span>{{ ride.passenger.username }}</span>
+          <form method="post" action="{% url 'accept_ride' ride.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn-primary small">Accept</button>
+          </form>
+        </li>
+      {% empty %}
+        <li>No pending requests right now.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="recent-card">
+    <h3>Recent trips</h3>
+    <ul class="trip-list">
+      {% for trip in recent_trips %}
+        <li>
+          <span><strong>{{ trip.origin }}</strong> → <strong>{{ trip.destination }}</strong></span>
+          <span>{{ trip.mode }}</span>
+          <span>{{ trip.time }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

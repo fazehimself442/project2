@@ -1,0 +1,38 @@
+{% extends "commute/base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin dashboard{% endblock %}
+{% block page_intro %}Monitor ride activity, payment status, and rider feedback from one place.{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  <div class="recent-card">
+    <h3>All rides</h3>
+    <ul class="trip-list">
+      {% for ride in rides %}
+        <li>
+          <span><strong>{{ ride.passenger.username }}</strong> → <strong>{{ ride.destination }}</strong></span>
+          <span>{{ ride.get_status_display }}</span>
+          <span>{{ ride.payment_status }}</span>
+        </li>
+      {% empty %}
+        <li>No rides yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="recent-card">
+    <h3>Recent reviews</h3>
+    <ul class="trip-list">
+      {% for review in reviews %}
+        <li>
+          <span>{{ review.reviewer.username }} rated {{ review.rating }}/5</span>
+          <span>{{ review.comment }}</span>
+        </li>
+      {% empty %}
+        <li>No reviews yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

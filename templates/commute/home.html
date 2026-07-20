@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nairobi Commute</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="{% static 'commute/styles.css' %}?v={% now 'YmdHis' %}" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-content">
+      <h1>Nairobi Commute</h1>
+      <p>Fast, simple route planning for Nairobi public transport, including matatus, buses, boda bodas, and taxis.</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card search-card">
+      <h2>Plan your trip</h2>
+      <form id="routeForm" method="post" action="{% url 'estimate' %}">
+        {% csrf_token %}
+        <label for="origin">Origin</label>
+        <input list="locations" id="origin" name="origin" required placeholder="Select origin" />
+
+        <label for="destination">Destination</label>
+        <input list="locations" id="destination" name="destination" required placeholder="Select destination" />
+
+        <datalist id="locations">
+          {% for location in locations %}
+            <option value="{{ location }}"></option>
+          {% endfor %}
+        </datalist>
+
+        <label for="transport">Transport type</label>
+        <select id="transport" name="transport" required>
+          <option value="matatu">Matatu</option>
+          <option value="bus">Bus</option>
+          <option value="boda">Boda Boda</option>
+          <option value="taxi">Taxi</option>
+        </select>
+
+        <label for="departure">Departure time</label>
+        <input type="time" id="departure" name="departure" required />
+
+        <button type="submit" class="btn-primary">Get route estimate</button>
+      </form>
+    </section>
+    <section class="card info-card">
+      <h2>Why this helps</h2>
+      <ul>
+        <li>Compare public transport types quickly for Nairobi routes.</li>
+        <li>Estimate journey duration and cost.</li>
+        <li>Choose faster or cheaper options based on your route.</li>
+      </ul>
+    </section>
+
+    <section class="card map-card">
+      <div class="map-header">
+        <div>
+          <h2>Live location map</h2>
+          <p>See nearby drivers, choose pickup points, and search for destinations in real time.</p>
+        </div>
+        <button id="locateBtn" class="btn-primary small">Use my location</button>
+      </div>
+      <div class="map-controls">
+        <input id="destinationSearch" type="text" placeholder="Search destination" />
+        <select id="pickupSelect">
+          <option value="">Select pickup point</option>
+          <option value="Westlands">Westlands</option>
+          <option value="CBD">CBD</option>
+          <option value="Kilimani">Kilimani</option>
+          <option value="Karen">Karen</option>
+          <option value="Langata">Langata</option>
+        </select>
+      </div>
+      <div id="map" class="map-view"></div>
+      <div id="mapStatus" class="map-status">Finding your current location…</div>
+    </section>
+
+    <section class="card dashboard-card">
+      <h2>Popular matatu shuttles and saccos</h2>
+      <p>Commonly used shuttle and sacco routes, along with their busiest times and average fares.</p>
+      <div class="sacco-list">
+        {% for sacco in saccos %}
+          <div class="sacco-item">
+            <div class="sacco-meta">
+              <strong class="sacco-name">{{ sacco.name }}</strong>
+              <span class="sacco-route">{{ sacco.route }}</span>
+            </div>
+            <div class="sacco-stats">
+              <div class="popularity">
+                <div class="bar" style="width: {{ sacco.popularity }}%"></div>
+                <span class="pop-text">{{ sacco.popularity }}%</span>
+              </div>
+              <div class="details">Busiest: {{ sacco.busiest }} • Fare: {{ sacco.avg_fare }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Made for Nairobi commuters. Use this site to plan travel across the city with local transport options.</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{% static 'commute/script.js' %}?v={% now 'YmdHis' %}"></script>
+</body>
+</html>

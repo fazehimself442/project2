@@ -1,0 +1,32 @@
+{% extends "commute/base.html" %}
+
+{% block title %}Sign Up{% endblock %}
+{% block page_title %}Create an account{% endblock %}
+{% block page_intro %}Join Nairobi Commute to save routes and receive helpful commuting updates.{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+  <h2>Sign up</h2>
+  <p>Create an account to keep your trip preferences handy.</p>
+  <form method="post" class="page-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="form-errors">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.errors %}
+        <div class="field-error">{{ field.errors|join:", " }}</div>
+      {% endif %}
+    {% endfor %}
+    <label for="role">Dashboard role</label>
+    <select id="role" name="role">
+      <option value="passenger">Passenger</option>
+      <option value="driver">Driver</option>
+    </select>
+    <button type="submit" class="btn-primary">Create account</button>
+  </form>
+  <p class="auth-link">Already have an account? <a href="{% url 'login' %}">Log in</a>.</p>
+</div>
+{% endblock %}

@@ -16,8 +16,16 @@ class RideRequest(models.Model):
         ("paid", "Paid"),
     ]
 
-    passenger = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="ride_requests")
-    driver = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="accepted_rides")
+    passenger = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="ride_requests"
+    )
+    driver = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="accepted_rides",
+    )
     pickup = models.CharField(max_length=120)
     destination = models.CharField(max_length=120)
     pickup_lat = models.FloatField(default=0.0)
@@ -26,7 +34,9 @@ class RideRequest(models.Model):
     destination_lng = models.FloatField(default=0.0)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="pending")
     fare = models.DecimalField(max_digits=8, decimal_places=2, default=0.0)
-    payment_status = models.CharField(max_length=20, choices=PAYMENT_CHOICES, default="pending")
+    payment_status = models.CharField(
+        max_length=20, choices=PAYMENT_CHOICES, default="pending"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     def calculate_fare(self):
@@ -38,8 +48,12 @@ class RideRequest(models.Model):
 
 
 class RideReview(models.Model):
-    ride = models.OneToOneField(RideRequest, on_delete=models.CASCADE, related_name="review")
-    reviewer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reviews_given")
+    ride = models.OneToOneField(
+        RideRequest, on_delete=models.CASCADE, related_name="review"
+    )
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reviews_given"
+    )
     rating = models.PositiveSmallIntegerField(default=5)
     comment = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

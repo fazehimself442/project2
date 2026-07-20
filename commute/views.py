@@ -1,20 +1,44 @@
 from django.contrib.auth import login
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import RideRequest, RideReview
 
 routes = {
-    "Westlands-CBD": {"distance": 9, "advice": "Use the expressway or Ngong Road. Matatu and bus are usually best during non-peak hours."},
-    "CBD-Karen": {"distance": 16, "advice": "Take a matatu or taxi via Langata Road for the fastest travel time."},
-    "Ngong Road-CBD": {"distance": 14, "advice": "Ngong Road matatus are frequent. A taxi or boda boda is faster if you need time savings."},
-    "Thika Road-CBD": {"distance": 18, "advice": "Buses and matatus along Thika Road are reliable; leave before peak congestion if possible."},
-    "Syokimau-CBD": {"distance": 22, "advice": "Take a commuter train to Parklands and finish with a short matatu or taxi ride."},
-    "Kilimani-CBD": {"distance": 7, "advice": "Kilimani to CBD is quick by matatu or boda boda, especially when traffic is moderate."},
-    "Rongai-CBD": {"distance": 24, "advice": "Rongai to the city can be slow in peak hours, so consider departing early."},
-    "Mombasa Road-CBD": {"distance": 11, "advice": "Mombasa Road has many buses and matatus; taxis are best for faster trips."},
+    "Westlands-CBD": {
+        "distance": 9,
+        "advice": "Use the expressway or Ngong Road. Matatu and bus are usually best during non-peak hours.",
+    },
+    "CBD-Karen": {
+        "distance": 16,
+        "advice": "Take a matatu or taxi via Langata Road for the fastest travel time.",
+    },
+    "Ngong Road-CBD": {
+        "distance": 14,
+        "advice": "Ngong Road matatus are frequent. A taxi or boda boda is faster if you need time savings.",
+    },
+    "Thika Road-CBD": {
+        "distance": 18,
+        "advice": "Buses and matatus along Thika Road are reliable; leave before peak congestion if possible.",
+    },
+    "Syokimau-CBD": {
+        "distance": 22,
+        "advice": "Take a commuter train to Parklands and finish with a short matatu or taxi ride.",
+    },
+    "Kilimani-CBD": {
+        "distance": 7,
+        "advice": "Kilimani to CBD is quick by matatu or boda boda, especially when traffic is moderate.",
+    },
+    "Rongai-CBD": {
+        "distance": 24,
+        "advice": "Rongai to the city can be slow in peak hours, so consider departing early.",
+    },
+    "Mombasa Road-CBD": {
+        "distance": 11,
+        "advice": "Mombasa Road has many buses and matatus; taxis are best for faster trips.",
+    },
 }
 
 transport_modes = {
@@ -38,7 +62,11 @@ def get_route_info(origin, destination, transport):
     reverse_key = f"{destination}-{origin}"
     route = routes.get(route_key) or routes.get(reverse_key)
     distance = route["distance"] if route else 12
-    advice = route["advice"] if route else "Choose the fastest local matatu or bus line for your route."
+    advice = (
+        route["advice"]
+        if route
+        else "Choose the fastest local matatu or bus line for your route."
+    )
     mode = transport_modes[transport]
     raw_time = (distance / mode["speed"]) * 60
     hour = 8
@@ -69,12 +97,48 @@ def home(request):
     ]
     # Commonly used matatu shuttles / saccos dashboard data (static for now)
     saccos = [
-        {"name": "Stage Shuttle", "route": "Westlands → CBD", "popularity": 86, "busiest": "07:00-09:00", "avg_fare": "KES 80"},
-        {"name": "Route 44 Sacco", "route": "Kilimani → CBD", "popularity": 74, "busiest": "17:00-19:00", "avg_fare": "KES 70"},
-        {"name": "Langata Express", "route": "Karen → CBD", "popularity": 68, "busiest": "06:30-08:30", "avg_fare": "KES 120"},
-        {"name": "Ngong Riders", "route": "Ngong Road → CBD", "popularity": 57, "busiest": "07:30-09:30", "avg_fare": "KES 90"},
-        {"name": "Thika Commuters", "route": "Thika Road → CBD", "popularity": 64, "busiest": "16:00-18:30", "avg_fare": "KES 150"},
-        {"name": "Rongai Line", "route": "Rongai → CBD", "popularity": 49, "busiest": "06:00-08:00", "avg_fare": "KES 160"},
+        {
+            "name": "Stage Shuttle",
+            "route": "Westlands → CBD",
+            "popularity": 86,
+            "busiest": "07:00-09:00",
+            "avg_fare": "KES 80",
+        },
+        {
+            "name": "Route 44 Sacco",
+            "route": "Kilimani → CBD",
+            "popularity": 74,
+            "busiest": "17:00-19:00",
+            "avg_fare": "KES 70",
+        },
+        {
+            "name": "Langata Express",
+            "route": "Karen → CBD",
+            "popularity": 68,
+            "busiest": "06:30-08:30",
+            "avg_fare": "KES 120",
+        },
+        {
+            "name": "Ngong Riders",
+            "route": "Ngong Road → CBD",
+            "popularity": 57,
+            "busiest": "07:30-09:30",
+            "avg_fare": "KES 90",
+        },
+        {
+            "name": "Thika Commuters",
+            "route": "Thika Road → CBD",
+            "popularity": 64,
+            "busiest": "16:00-18:30",
+            "avg_fare": "KES 150",
+        },
+        {
+            "name": "Rongai Line",
+            "route": "Rongai → CBD",
+            "popularity": 49,
+            "busiest": "06:00-08:00",
+            "avg_fare": "KES 160",
+        },
     ]
 
     context = {"locations": locations, "saccos": saccos}
@@ -125,33 +189,72 @@ def signup_view(request):
 def dashboard(request):
     role = request.session.get("dashboard_role", "passenger")
     if role == "driver":
-        pending_requests = RideRequest.objects.filter(status="pending").select_related("passenger")
+        pending_requests = RideRequest.objects.filter(status="pending").select_related(
+            "passenger"
+        )
         stats = [
             {"label": "Active routes", "value": "6"},
             {"label": "Trips today", "value": "18"},
             {"label": "Earnings", "value": "KES 12,400"},
         ]
         recent_trips = [
-            {"origin": "Westlands", "destination": "CBD", "mode": "Route 44", "time": "22m"},
-            {"origin": "Kilimani", "destination": "Langata", "mode": "Shuttle", "time": "31m"},
-            {"origin": "Rongai", "destination": "CBD", "mode": "Express", "time": "47m"},
+            {
+                "origin": "Westlands",
+                "destination": "CBD",
+                "mode": "Route 44",
+                "time": "22m",
+            },
+            {
+                "origin": "Kilimani",
+                "destination": "Langata",
+                "mode": "Shuttle",
+                "time": "31m",
+            },
+            {
+                "origin": "Rongai",
+                "destination": "CBD",
+                "mode": "Express",
+                "time": "47m",
+            },
         ]
         template_name = "commute/driver_dashboard.html"
-        context = {"stats": stats, "recent_trips": recent_trips, "role": role, "pending_requests": pending_requests}
+        context = {
+            "stats": stats,
+            "recent_trips": recent_trips,
+            "role": role,
+            "pending_requests": pending_requests,
+        }
     else:
-        my_requests = RideRequest.objects.filter(passenger=request.user).order_by("-created_at")
+        my_requests = RideRequest.objects.filter(passenger=request.user).order_by(
+            "-created_at"
+        )
         stats = [
             {"label": "Saved routes", "value": "4"},
             {"label": "Weekly commute", "value": "12h"},
             {"label": "Estimated fare", "value": "KES 780"},
         ]
         recent_trips = [
-            {"origin": "Westlands", "destination": "CBD", "mode": "Matatu", "time": "25m"},
-            {"origin": "Kilimani", "destination": "Karen", "mode": "Taxi", "time": "35m"},
+            {
+                "origin": "Westlands",
+                "destination": "CBD",
+                "mode": "Matatu",
+                "time": "25m",
+            },
+            {
+                "origin": "Kilimani",
+                "destination": "Karen",
+                "mode": "Taxi",
+                "time": "35m",
+            },
             {"origin": "Rongai", "destination": "CBD", "mode": "Bus", "time": "48m"},
         ]
         template_name = "commute/dashboard.html"
-        context = {"stats": stats, "recent_trips": recent_trips, "role": role, "my_requests": my_requests}
+        context = {
+            "stats": stats,
+            "recent_trips": recent_trips,
+            "role": role,
+            "my_requests": my_requests,
+        }
     return render(request, template_name, context)
 
 
@@ -220,9 +323,15 @@ def submit_review(request, ride_id):
 def admin_dashboard(request):
     if not request.user.is_staff:
         return redirect("login")
-    rides = RideRequest.objects.select_related("passenger", "driver").order_by("-created_at")
-    reviews = RideReview.objects.select_related("ride", "reviewer").order_by("-created_at")
-    return render(request, "commute/admin_dashboard.html", {"rides": rides, "reviews": reviews})
+    rides = RideRequest.objects.select_related("passenger", "driver").order_by(
+        "-created_at"
+    )
+    reviews = RideReview.objects.select_related("ride", "reviewer").order_by(
+        "-created_at"
+    )
+    return render(
+        request, "commute/admin_dashboard.html", {"rides": rides, "reviews": reviews}
+    )
 
 
 def estimate(request):
@@ -233,9 +342,13 @@ def estimate(request):
     transport = request.POST.get("transport", "matatu")
     departure = request.POST.get("departure", "now")
     if not origin or not destination or origin.lower() == destination.lower():
-        return JsonResponse({"error": "Origin and destination must be different."}, status=400)
+        return JsonResponse(
+            {"error": "Origin and destination must be different."}, status=400
+        )
     route_info = get_route_info(origin, destination, transport)
     route_info["route"] = f"{origin} → {destination}"
     route_info["departure"] = departure
-    route_info["advice"] = f"{route_info['advice']} Leave around {departure} for best timing."
+    route_info["advice"] = (
+        f"{route_info['advice']} Leave around {departure} for best timing."
+    )
     return JsonResponse(route_info)
